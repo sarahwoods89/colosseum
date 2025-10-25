@@ -1,0 +1,34 @@
+<%- include('partials/header.ejs') %>
+
+<main>
+  <div class="jumbotron">
+    <div style="text-align: center;">
+      <img src="/images/StudyPerks.png" alt="StudyPerks Logo" style="max-width: 200px;">
+    </div>
+    <div class="jumbotron text-center">
+      <h1 class="hero-flash" id="animatedHeadline">No codes.</h1>
+    </div>
+  </div>
+
+  <script>
+    const phrases = ["No codes.", "No hassle.", "Just perks."];
+    let index = 0;
+    const headline = document.getElementById("animatedHeadline");
+
+    function showNextPhrase() {
+      headline.style.opacity = 0;
+      setTimeout(() => {
+        headline.textContent = phrases[index];
+        headline.style.opacity = 1;
+        index = (index + 1) % phrases.length;
+      }, 300);
+    }
+
+    window.onload = () => {
+      showNextPhrase(); // show the first phrase
+      setInterval(showNextPhrase, 2000); // cycle forever
+    };
+  </script>
+</main>
+
+<%- include('partials/footer.ejs') %>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Success 🎉</title>
+  <style>
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .success-box {
+      background-color: #000;
+      border-radius: 20px;
+      padding: 40px;
+      border: 2px solid #00ff7f;
+      box-shadow: 0 0 20px rgba(0, 255, 127, 0.4);
+      text-align: center;
+      max-width: 600px;
+      width: 90%;
+    }
+
+    .success-box img {
+      width: 80px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #00ff7f;
+      font-size: 28px;
+    }
+
+    .label {
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    code {
+      font-family: monospace;
+      color: #ff69b4;
+      font-size: 15px;
+      word-wrap: break-word;
+    }
+
+    .copy-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      word-break: break-all;
+    }
+
+    button.copy-btn {
+      background-color: transparent;
+      border: 1px solid #00ff7f;
+      color: #00ff7f;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button.copy-btn:hover {
+      background-color: #00ff7f;
+      color: #000;
+    }
+
+    .note {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #bbb;
+    }
+
+    .return-btn {
+      background-color: #00ff7f;
+      color: #000;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-top: 30px;
+      cursor: pointer;
+    }
+
+    .return-btn:hover {
+      background-color: #00e66b;
+    }
+  </style>
+</head>
+<body>
+  <div class="success-box">
+    <img src="/images/StudyPerks.png" alt="StudyPerks Logo" />
+    <h2>✅ Success!</h2>
+    <p><%= message %></p>
+
+    <div class="label">Wallet:</div>
+    <div class="copy-container">
+      <code id="walletAddress"><%= wallet %></code>
+      <button class="copy-btn" onclick="copyToClipboard('walletAddress', this)">Copy</button>
+    </div>
+
+    <div class="label">Contract Address:</div>
+    <div class="copy-container">
+      <code id="contractAddress"><%= contractAddress %></code>
+      <button class="copy-btn" onclick="copyToClipboard('contractAddress', this)">Copy</button>
+    </div>
+
+    <div class="label">Token ID:</div>
+    <div class="copy-container">
+      <code id="tokenId"><%= tokenId %></code>
+      <button class="copy-btn" onclick="copyToClipboard('tokenId', this)">Copy</button>
+    </div>
+
+    <p class="note">
+      Your token is assigned to your wallet automatically.<br> However, to see it, you can import it manually in to your MetaMask wallet <br>by pasting the contract address and your token ID.<br> Going forward, this will be your own personal web3 bilboard, <br> where brands will advertise additional discounts, just for you.
+      <br>Happy Shopping 🛍️
+    </p>
+    <br>
+    <a href="/" class="return-btn">Return to StudyPerks</a>
+  </div>
+
+  <script>
+  function copyToClipboard(elementId, button) {
+    const text = document.getElementById(elementId)?.textContent;
+    if (!text) {
+      alert("Nothing to copy!");
+      return;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = button.textContent;
+      button.textContent = "Copied!";
+      button.style.backgroundColor = "#28a745";
+      button.style.color = "#fff";
+      setTimeout(() => {
+        button.textContent = originalText;
+        button.style.backgroundColor = "transparent";
+        button.style.color = "#28a745";
+      }, 1500);
+    }).catch((err) => {
+      console.error("Copy failed:", err);
+      alert("Failed to copy: " + err.message);
+    });
+  }
+</script>
+
+</body>
+</html>
+

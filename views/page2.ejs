@@ -1,0 +1,91 @@
+<%- include('partials/header.ejs') %>
+
+<body>
+  <div class="main-container styled-box container-background">
+    <img src="/images/StudyPerks.png" alt="StudyPerks Logo" class="studyperks-logo" />
+
+    <h3>1. Connect your wallet</h3>
+    <div>
+      <button onclick="connectWallet()" class="connect-button">Connect Wallet</button>
+      <p id="userArea" class="status-text">Status: Not connected to Wallet yet</p>
+    </div>
+
+    <h3>2. Enter your student email<br>& we’ll send you a link to verify it.</h3>
+
+    <form id="emailForm" class="email-form">
+      <input type="email" id="studentEmail" name="studentEmail" placeholder="Enter your @student email" required />
+      <input type="hidden" id="walletAddress" name="walletAddress" />
+      <button type="submit" class="verify-button" id="verifyBtn" disabled>Verify Email</button>
+    </form>
+
+    <!-- ✅ GDPR Consent (outside form, but still connected via JS) -->
+    <div style="display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; margin-bottom: 20px;">
+      <input type="checkbox" id="gdprConsent" name="gdprConsent" style="margin-top: 3px;">
+      <label for="gdprConsent" style="color: #fff; font-size: 12px; line-height: 1.4;">
+        I consent to StudyPerks storing my email address for the purpose of verifying eligibility and managing my StudyPerks token in accordance with the 
+        <a href="/privacy-policy" style="color: #9b59b6;">Privacy Policy</a>.
+      </label>
+    </div>
+  </div>
+</body>
+
+<script>
+  let account;
+
+  // 🔹 Connect to Phantom (Solana)
+  async function connectWallet() {
+    try {
+      if (window.solana && window.solana.isPhantom) {
+        const response = await window.solana.connect();
+        account = response.publicKey.toString();
+
+        document.getElementById("walletAddress").value = account;
+        document.getElementById("userArea").innerText = `✅ Wallet Connected: ${account}`;
+        console.log("Connected wallet:", account);
+      } else {
+        alert("Phantom Wallet not found! Please install it from https://phantom.app");
+      }
+    } catch (err) {
+      console.error("Wallet connection error:", err);
+      alert("Failed to connect wallet.");
+    }
+  }
+
+  // 🔹 Enable submit only when GDPR box is ticked
+  const consentCheckbox = document.getElementById("gdprConsent");
+  const verifyButton = document.getElementById("verifyBtn");
+
+  consentCheckbox.addEventListener("change", () => {
+    verifyButton.disabled = !consentCheckbox.checked;
+  });
+
+  // 🔹 Email verification form logic
+  document.getElementById("emailForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const email = document.getElementById("studentEmail").value;
+    const wallet = document.getElementById("walletAddress").value;
+
+    if (!wallet) {
+      alert("Please connect your Phantom wallet first.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `studentEmail=${encodeURIComponent(email)}&walletAddress=${encodeURIComponent(wallet)}`
+      });
+
+      const resultText = await response.text();
+      document.getElementById("userArea").innerText = resultText;
+    } catch (err) {
+      console.error(err);
+      document.getElementById("userArea").innerText = "❌ An error occurred. Please try again.";
+    }
+  });
+</script>
+
+<script src="/SDK/web3-checker.js"></script>
+<%- include('partials/footer.ejs') %>

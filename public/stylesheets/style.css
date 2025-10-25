@@ -1,0 +1,507 @@
+.custom-navbar {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  background-color: #000 !important; /* Or #121212 or a deep chromatic tone */
+  color: white;
+  padding: 10px 0;
+  border-bottom: none;
+  box-shadow:
+  0 2px 15px rgba(191, 0, 255, 0.6),
+  0 0 25px rgba(191, 0, 255, 0.4);
+}
+
+
+.custom-navbar a {
+  color: white;
+  padding: 0 15px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+
+.custom-navbar a:hover {
+  color: #bf00ff;
+}
+
+.navbar-toggler {
+  width: 40px;
+  height: 40px;
+  background-color: transparent;
+  background-image: url('/images/purpleToggle.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  border-radius: 6px;
+  margin-right: 1rem;
+  align-self: center;
+}
+
+.email-form {
+  color: white;
+}
+
+.status-text {
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+  color: white !important;
+}
+
+
+/* Make sure h2s and paragraphs inside your box are white */
+.container-background h2,
+.container-background p {
+  color: white;
+}
+
+/* Optional: Make form text white too */
+.container-background input,
+.container-background label,
+.container-background .verify-button {
+  color: white;
+}
+
+.container-background .status-text {
+  color: white;
+}
+
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+
+
+/* Main content grows, footer pushed to bottom if space */
+.main-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #000 !important;
+  color: white;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.carousel-wrapper {
+  margin-top: 3rem; /* gives space below header */
+  padding: 1rem;
+  border-radius: 10px;
+  background-color: #000; /* optional for visual harmony */
+  box-shadow: 0 0 8px rgba(128, 0, 255, 0.3); /* soft glow */
+}
+
+.jumbotron {
+  background: radial-gradient(circle at center, #000 60%, #121212 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  padding: 0;
+  margin: 0;
+}
+
+.main-container {
+  text-align: center;
+  margin-top: 80px;
+  padding: 30px;
+  border-radius: 10px;
+}
+
+@keyframes subtleGlow {
+  0% {
+    box-shadow: 0 0 20px rgba(191, 128, 255, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(191, 128, 255, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(191, 128, 255, 0.2);
+  }
+}
+
+.styled-box {
+  background: rgba(0, 0, 0, 0.7);
+  padding: 2rem;
+  border-radius: 16px;
+  margin: 2rem auto;
+  text-align: center;
+  color: #fff;
+  animation: subtleGlow 3s infinite ease-in-out;
+  max-width: 600px;
+}
+
+
+.container-background {
+  background-image: url("/images/containerImage1.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 2rem;
+  border-radius: 12px;
+  color: white; /* Optional: makes text readable if image is dark */
+}
+
+.studyperks-logo {
+  width: 80px;
+  margin-bottom: 1rem;
+}
+
+.connect-button,
+.verify-button {
+  padding: 10px 20px;
+  background-color: #e50914;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background-color 0.3s ease;
+}
+
+.connect-button:hover,
+.verify-button:hover {
+  background-color: #c40811;
+}
+
+.email-form {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.email-form input[type="email"] {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 100%;
+  background-color: black;
+}
+
+
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #000;
+  color: white;
+  margin: 0;
+  padding: 0;
+}
+
+
+
+
+/* Carousel fixes */
+.carousel-inner img {
+  width: 100%;
+  height: auto;
+  max-height: 500px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.carousel-item {
+  transition: transform 1s ease, opacity 1s ease-in-out;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  display: none;
+}
+
+
+/* Email input */
+input[type="email"] {
+  padding: 10px;
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* Red buttons */
+button,
+.btn {
+  background-color: #e50914;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover,
+.btn:hover {
+  background-color: #bf0810;
+}
+
+/* MetaMask + Status */
+#userArea,
+#emailStatus {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #333;
+}
+
+.page-title {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.brand-banner {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 12px;
+}
+
+.brand-description {
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.contact-info {
+  color: white;
+}
+
+.contact-info a {
+  color: #e50914;
+  font-weight: bold;
+}
+
+.page-heading {
+  color: white;
+}
+
+.page-subheading {
+  color: white;
+}
+
+/* Match StudyPerks theme */
+.brand-box {
+  background-color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 2rem;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(160, 32, 240, 0.2); /* soft purple glow */
+}
+
+/* Ensure all text inside remains white */
+.brand-box h2,
+.brand-box h3,
+.brand-box p,
+.brand-box strong {
+  color: #fff;
+}
+
+/* Optional: adjust image sizing */
+.brand-banner {
+  width: 100%;
+  max-height: 250px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.contact-layout .container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 60px 15px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.contact-layout .contact-info {
+  flex: 1 1 45%;
+  color: white;
+  padding-right: 2rem;
+}
+
+.contact-layout .map-container {
+  flex: 1 1 45%;
+  min-width: 300px;
+  display: flex;
+  justify-content: center;
+}
+
+.contact-layout iframe {
+  width: 100%;
+  height: 400px;
+  border-radius: 12px;
+  border: none;
+}
+
+.col-md-6 h2 {
+  margin-bottom: 1rem;
+}
+
+
+
+@media (max-width: 767.98px) {
+  .contact-layout {
+    flex-direction: column;
+  }
+}
+
+
+.responsive-map iframe {
+  width: 100%;
+  height: 400px;
+  min-height: 300px;
+  border-radius: 12px;
+  display: block;
+}
+
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.main-content {
+  padding-top: 60px;
+  padding-bottom: 60px;
+}
+
+
+
+/* Footer styling */
+footer {
+  background: #111;
+  color: #fff;
+  padding: 20px 0;
+  text-align: center;
+  width: 100%;
+}
+
+.typewriter {
+  overflow: hidden;
+  border-right: .15em solid red;
+  white-space: nowrap;
+  margin: 0 auto;
+  letter-spacing: .15em;
+  animation: typing 3s steps(30, end), blink-caret .75s step-end infinite;
+}
+
+.typewriter {
+  text-align: center;
+  margin: 0 auto;
+}
+
+
+@keyframes typing {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent }
+  50% { border-color: red; }
+}
+
+.hero-flash {
+  font-size: 5rem;
+  margin-top: -70px;
+  font-weight: 1000;
+  line-height: 1.2;
+  text-align: center;
+  margin: 0.5rem 0;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+  color: white;
+  text-shadow: 0 0 4px rgba(255,255,255,0.2), 0 0 10px rgba(255,255,255,0.1);
+  letter-spacing: -0.5px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (max-width: 991.98px) {
+  .main-container,
+  .styled-box,
+  .brand-box {
+    padding: 1rem;
+    margin: 1rem;
+    width: 90%;
+  }
+
+  .hero-flash {
+    font-size: 2.5rem;
+    line-height: 1.1;
+  }
+
+  .connect-button,
+  .verify-button,
+  input[type="email"],
+  button {
+    width: 100%;
+    font-size: 1rem;
+  }
+
+  .studyperks-logo {
+    width: 60px;
+  }
+
+  .brand-banner {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .typewriter {
+    font-size: 1.2rem;
+    white-space: normal;
+  }
+  @media (max-width: 575.98px) {
+  .jumbotron {
+    padding: 2rem 1rem;
+    height: auto;
+  }
+
+  .hero-flash {
+    font-size: 2rem;
+  }
+
+  .navbar-toggler {
+    margin-right: 0.5rem;
+  }
+}
+
+}
+
