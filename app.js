@@ -162,6 +162,9 @@ app.get("/confirm-email", async (req, res) => {
 const indexRouter = require("./routes/index");
 app.use("/", indexRouter);
 
+app.use(express.static(path.join(__dirname, 'public')));
+
+
 // ----------------------------
 // Start server
 // ----------------------------

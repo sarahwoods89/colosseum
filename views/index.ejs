@@ -11,7 +11,7 @@
   </div>
 
   <script>
-    const phrases = ["No codes.", "No hassle.", "Just perks."];
+    const phrases = ["We tokenize", "your student card.","So your discounts", "become automatic.","No codes.", "No hassle.", "Just perks."];
     let index = 0;
     const headline = document.getElementById("animatedHeadline");
 
@@ -21,7 +21,7 @@
         headline.textContent = phrases[index];
         headline.style.opacity = 1;
         index = (index + 1) % phrases.length;
-      }, 300);
+      }, 400);
     }
 
     window.onload = () => {

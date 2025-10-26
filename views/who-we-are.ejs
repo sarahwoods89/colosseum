@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Who We Are | StudyPerks</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+  </head>
+  <body>
+    <%- include('partials/header', { currentPage: 'who-we-are' }) %>
+
+<div class="container mt-5">
+  <div class="row justify-content-center text-center">
+    <div class="col-md-5 mission-vision-box">
+      <h3>Our Mission</h3>
+      <p>We tokenize your student card to make discounts automatic.</p>
+    </div>
+    <div class="col-md-5 mission-vision-box">
+      <h3>Our Vision</h3>
+      <p>StudyPerks is the verification layer that lets agentic commerce know exactly who it's shopping for and the discounts you're eligible for.</p>
+    </div>
+  </div>
+</div>
+
+<div class="story-section">
+  <h3 class="story-heading">Our Story</h3>
+  <img src="/images/hackathonWin.jpg" alt="StudyPerks Team" class="story-image">
+
+  <div class="container story-text mt-4 mb-5">
+  <p>
+    StudyPerks was founded by <strong>Sarah Woods</strong>, an international student recruiter who also happens to love a good discount. 
+    After returning to study the development side of blockchain technology, she was giddy to get a student card and enjoy the perks that 
+    came with it. Instead, she found herself searching, copying, and pasting discount codes… in 2025? 
+  </p>
+
+  <p>
+    Recognising that student discounts exist because life as a student is expensive, yet the process to access them is still clunky, Sarah saw 
+    an opportunity. Students deserve a seamless, automatic way to verify their status and unlock discounts instantly. That vision, 
+    combined with her first-hand understanding of both students and systems, led her to create StudyPerks - a decentralised platform where your student wallet does the work for you. you.
+  </p>
+
+  <p>
+    THis idea gained recognition when she <strong>won the Dublin Demo Day</strong> at the Superteam Ireland 
+    sidetrack hackathon, validating the need for a tokenized student verification layer in Web3. 
+  </p>
+
+  <p>
+    As the world moves toward <strong>agentic commerce</strong>, where AI driven tools will shop 
+    on our behalf, StudyPerks ensures those systems know exactly who they’re shopping for so that student 
+    discounts are always included. <strong>StudyPerks is the verification layer that ensures you never miss a discount, again.</strong>
+  </p>
+</div>
+
+
+    <%- include('partials/footer.ejs') %>
+  </body>
+</html>
