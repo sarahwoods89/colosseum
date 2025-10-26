@@ -11,9 +11,9 @@ router.get('/', function(req, res, next) {
 
 router.get('/who-we-are', function(req, res, next) {
   res.render('who-we-are', {
-    title: 'Welcome to Web3 BootStrap App',
+    title: 'Who We Are - StudyPerks',
     name: null,
-    currentPage: 'about'
+    currentPage: 'who-we-are'
   });
 });
 
