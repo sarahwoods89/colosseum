@@ -2,7 +2,7 @@
 // Load environment variables early
 // ----------------------------
 require("dotenv").config();
-const SOLANA_NETWORK = process.env.SOLANA_NETWORK || "https://api.devnet.solana.com";
+const SOLANA_NETWORK = process.env.SOLANA_NETWORK || "https://api.testnet.solana.com";
 
 // ----------------------------
 // Import modules
@@ -14,16 +14,25 @@ const nodemailer = require("nodemailer");
 // Future: uncomment when adding minting logic
 // const { Connection, PublicKey } = require("@solana/web3.js");
 
+// ----------------------------
+// Express app setup
+// ----------------------------
 const app = express();
 const PORT = process.env.PORT || 8080;
 
 // ----------------------------
 // Middleware setup
 // ----------------------------
-app.set("view engine", "ejs");
+app.use(express.static(path.join(__dirname, "public"))); // ✅ Serve static files
+app.set("view engine", "ejs"); // ✅ Set EJS as template engine
 app.set("views", path.join(__dirname, "views"));
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, "public")));
+
+// ----------------------------
+// Routes
+// ----------------------------
+const indexRouter = require("./routes/index");
+app.use("/", indexRouter);
 
 // ----------------------------
 // Step 1: Send Verification Email
@@ -156,13 +165,6 @@ app.get("/confirm-email", async (req, res) => {
   }
 });
 
-// ----------------------------
-// Route setup for pages
-// ----------------------------
-const indexRouter = require("./routes/index");
-app.use("/", indexRouter);
-
-app.use(express.static(path.join(__dirname, 'public')));
 
 
 // ----------------------------
