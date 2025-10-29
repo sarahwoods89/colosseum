@@ -127,6 +127,7 @@
   </div>
 
   <script>
+  // Function to copy text to clipboard (same as before)
   function copyToClipboard(elementId, button) {
     const text = document.getElementById(elementId)?.textContent;
     if (!text) {
@@ -149,7 +150,73 @@
       alert("Failed to copy: " + err.message);
     });
   }
+
+  // 🟢 NEW: Trigger minting on page load
+  window.addEventListener("load", async () => {
+    const params = new URLSearchParams(window.location.search);
+    const wallet = params.get("wallet");
+    const email = params.get("email");
+
+    if (!wallet || !email) {
+      console.error("❌ Missing wallet or email in URL");
+      return;
+    }
+
+    console.log("🎓 Triggering StudyPerks token mint for:", email, wallet);
+
+    try {
+      const response = await fetch("/verify-success", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, walletAddress: wallet }),
+      });
+
+      const data = await response.json();
+      console.log("✅ Minting response:", data);
+
+      // Optional: dynamically show the token data on screen
+      if (data.mintAddress) {
+        document.getElementById("contractAddress").textContent = data.mintAddress;
+      }
+      if (data.tokenAccount) {
+        document.getElementById("tokenId").textContent = data.tokenAccount;
+      }
+    } catch (err) {
+      console.error("❌ Error during mint trigger:", err);
+    }
+  });
 </script>
+
+<script>
+  // Automatically call mint route when the success page loads
+  window.addEventListener("load", async () => {
+    const email = "<%= email %>";
+    const walletAddress = "<%= wallet %>";
+
+    console.log("🟢 Triggering Solana mint for:", email, walletAddress);
+
+    try {
+      const response = await fetch("/verify-success", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, walletAddress }),
+      });
+
+      const data = await response.json();
+      console.log("✅ Mint response:", data);
+
+      if (response.ok) {
+        document.getElementById("contractAddress").textContent = data.mintAddress;
+        document.getElementById("tokenId").textContent = data.tokenAccount;
+      } else {
+        alert("Minting failed: " + data.message);
+      }
+    } catch (err) {
+      console.error("❌ Error calling /verify-success:", err);
+    }
+  });
+</script>
+
 
 </body>
 </html>
