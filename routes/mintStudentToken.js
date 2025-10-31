@@ -1,133 +1,98 @@
-const express = require("express");
-const { PublicKey, Keypair } = require("@solana/web3.js");
 require("dotenv").config();
+// ----------------------------
+// StudyPerks Solana Mint Script (CommonJS version)
+// ----------------------------
+const anchor = require("@coral-xyz/anchor");
+const { PublicKey, Keypair } = require("@solana/web3.js");
+const fs = require("fs");
+const bs58 = require("bs58");
+const crypto = require("crypto");
 
-const router = express.Router();
+// Load IDL safely
+const path = require("path");
+console.log("🧭 ANCHOR_WALLET env value:", process.env.ANCHOR_WALLET);
+console.log("🔍 Exists on disk?", fs.existsSync(process.env.ANCHOR_WALLET));
+const idl = JSON.parse(fs.readFileSync(path.join(__dirname, "../study_perks.json"), "utf8"));
 
-(async () => {
+// ----------------------------
+// Mint Function
+// ----------------------------
+async function mintStudentToken(email, walletAddress, expiryTimestamp) {
+  console.log("🧩 PROGRAM_ID:", process.env.PROGRAM_ID);
+  console.log("🎓 Minting StudyPerks Soulbound Token...");
+  console.log("📧 Email:", email);
+  console.log("💼 Wallet:", walletAddress);
+  console.log("⏳ Expiry:", new Date(expiryTimestamp * 1000).toLocaleString());
+
   try {
-    // 1️⃣ Import Anchor dynamically (ESM-only)
-    const anchor = await import("@coral-xyz/anchor");
+    // Solana connection setup
+    const connection = new anchor.web3.Connection(process.env.SOLANA_NETWORK, "confirmed");
 
-    // 2️⃣ Connect to Solana
-    const connection = new anchor.web3.Connection(
-      process.env.SOLANA_NETWORK,
-      "confirmed"
-    );
+    // Load admin wallet
+    let walletData = fs.readFileSync(process.env.ANCHOR_WALLET, "utf8").trim();
 
-    // 3️⃣ Load admin wallet
-    const secret = Uint8Array.from(JSON.parse(process.env.ADMIN_PRIVATE_KEY));
-    const adminWallet = Keypair.fromSecretKey(secret);
+// Remove any hidden BOM or invalid characters
+if (walletData.charCodeAt(0) === 0xFEFF) {
+  walletData = walletData.slice(1);
+}
 
-    // 4️⃣ Setup provider
+let secret;
+try {
+  secret = JSON.parse(walletData);
+} catch (e) {
+  console.error("⚠️ Wallet JSON parse failed:", e.message);
+  console.log("Raw file content preview:", walletData.slice(0, 200));
+  throw e;
+}
+
+    const adminWallet = Keypair.fromSecretKey(Uint8Array.from(secret));
+
+    // Provider setup
     const provider = new anchor.AnchorProvider(
       connection,
       new anchor.Wallet(adminWallet),
-      { preflightCommitment: "processed" }
+      { commitment: "processed" }
     );
     anchor.setProvider(provider);
 
-    // 5️⃣ Load IDL and program
-    const fs = require("fs");
-    const path = require("path");
-
-    const idlPath = path.resolve("./study_perks.json");
-    const idl = JSON.parse(fs.readFileSync(idlPath, "utf8"));
-
-    console.log("🧾 IDL loaded successfully with address:", idl.address);
-    console.log("📋 IDL structure preview:", Object.keys(idl));
-    console.log(
-      "🧩 Instructions:",
-      idl.instructions ? idl.instructions.length : "❌ undefined"
-    );
-    console.log(
-      "🧩 Accounts:",
-      idl.accounts ? idl.accounts.length : "❌ undefined"
-    );
-
-    const programId = new PublicKey(idl.address || process.env.PROGRAM_ID);
+    // Program reference
+    const programId = new PublicKey(process.env.PROGRAM_ID);
     const program = new anchor.Program(idl, programId, provider);
 
-    console.log("✅ Connected to:", process.env.SOLANA_NETWORK);
-    console.log("👛 Admin wallet:", adminWallet.publicKey.toBase58());
-    console.log("📘 Program ID:", program.programId.toBase58());
+    // Derive PDAs or generate new accounts as needed
+    const mint = Keypair.generate();
+    const studentWallet = new PublicKey(walletAddress);
 
-    // 6️⃣ Mint helper
-    async function mintStudentToken(email, walletAddress, expiryTimestamp) {
-      console.log("🚀 Minting StudyPerks token for", email, walletAddress);
-      const studentWallet = new PublicKey(walletAddress);
+    // Hash email (so you can pass it as bytes to your contract)
+    const emailHash = crypto.createHash("sha256").update(email).digest().slice(0, 32);
 
-      // Derive PDAs
-      const [configPDA] = await PublicKey.findProgramAddressSync(
-        [Buffer.from("config")],
-        program.programId
-      );
+    console.log("📡 Sending mint transaction...");
 
-      const [studentTokenPDA] = await PublicKey.findProgramAddressSync(
-        [
-          Buffer.from("student_token"),
-          Buffer.from(email),
-          studentWallet.toBuffer(),
-        ],
-        program.programId
-      );
+    const txSig = await program.methods
+      .mintSoulboundPass(Array.from(emailHash), new anchor.BN(expiryTimestamp))
+      .accounts({
+        payer: provider.wallet.publicKey,
+        mint: mint.publicKey,
+        owner: studentWallet,
+        tokenProgram: anchor.utils.token.TOKEN_PROGRAM_ID,
+        systemProgram: anchor.web3.SystemProgram.programId,
+      })
+      .signers([mint])
+      .rpc();
 
-      console.log("📦 Config PDA:", configPDA.toBase58());
-      console.log("🎓 Student Token PDA:", studentTokenPDA.toBase58());
+    console.log("✅ Mint Success!");
+    console.log("🔗 Transaction:", `https://solscan.io/tx/${txSig}?cluster=testnet`);
 
-      try {
-        // 🧠 Call the on-chain program instruction
-        const txSig = await program.methods
-          .verifyStudentIdentity(email, new anchor.BN(expiryTimestamp))
-          .accounts({
-            feePayer: adminWallet.publicKey,
-            config: configPDA,
-            studentToken: studentTokenPDA,
-            studentWallet: studentWallet,
-            systemProgram: anchor.web3.SystemProgram.programId,
-          })
-          .signers([adminWallet])
-          .rpc();
-
-        console.log("✅ Token minted via program!");
-        console.log("🧾 Transaction Signature:", txSig);
-
-        return { txSig, studentTokenPDA: studentTokenPDA.toBase58() };
-      } catch (err) {
-        console.error("❌ Error calling verifyStudentIdentity:", err);
-        throw err;
-      }
-    }
-
-    // 7️⃣ Route: called after email verification
-    router.post("/verify-success", async (req, res) => {
-      const { email, walletAddress } = req.body;
-      console.log("🟢 /verify-success called for:", email, walletAddress);
-
-      try {
-        const oneYearLater = Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60;
-        const result = await mintStudentToken(
-          email,
-          walletAddress,
-          oneYearLater
-        );
-
-        res.status(200).json({
-          message: "✅ Student verified and token minted via Solana program!",
-          txSig: result.txSig,
-          tokenAccount: result.studentTokenPDA,
-        });
-      } catch (err) {
-        console.error("❌ Minting failed:", err);
-        res.status(500).json({
-          message: "Minting failed",
-          error: err.message,
-        });
-      }
-    });
+    return {
+      txSig,
+      mint: mint.publicKey.toBase58(),
+      studentTokenAccount: studentWallet.toBase58(),
+    };
   } catch (err) {
-    console.error("❌ Anchor init failed:", err);
+    console.error("❌ Minting failed:", err);
+    throw err;
   }
-})();
+}
 
-module.exports = router;
+// Export for app.js
+module.exports = mintStudentToken;

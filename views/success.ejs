@@ -92,8 +92,24 @@
     .return-btn:hover {
       background-color: #00e66b;
     }
+
+    .tx-link {
+      margin-top: 15px;
+      display: none;
+      font-size: 14px;
+    }
+
+    .tx-link a {
+      color: #00bfff;
+      text-decoration: none;
+    }
+
+    .tx-link a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
+
 <body>
   <div class="success-box">
     <img src="/images/StudyPerks.png" alt="StudyPerks Logo" />
@@ -118,106 +134,78 @@
       <button class="copy-btn" onclick="copyToClipboard('tokenId', this)">Copy</button>
     </div>
 
+    <div id="txLink" class="tx-link">
+      <p>View Transaction on <a id="solscanLink" href="#" target="_blank">Solscan</a> 🔗</p>
+    </div>
+
     <p class="note">
-      Your token is assigned to your wallet automatically.<br> However, to see it, you can import it manually in to your MetaMask wallet <br>by pasting the contract address and your token ID.<br> Going forward, this will be your own personal web3 bilboard, <br> where brands will advertise additional discounts, just for you.
-      <br>Happy Shopping 🛍️
+      Your token is assigned to your wallet automatically.<br>
+      To see it, import it manually into your wallet using the contract address and token ID.<br>
+      This will be your personal Web3 billboard where brands offer exclusive perks.<br>
+      Happy Shopping 🛍️
     </p>
-    <br>
+
     <a href="/" class="return-btn">Return to StudyPerks</a>
   </div>
 
   <script>
-  // Function to copy text to clipboard (same as before)
-  function copyToClipboard(elementId, button) {
-    const text = document.getElementById(elementId)?.textContent;
-    if (!text) {
-      alert("Nothing to copy!");
-      return;
+    // Copy button helper
+    function copyToClipboard(elementId, button) {
+      const text = document.getElementById(elementId)?.textContent;
+      if (!text) return alert("Nothing to copy!");
+
+      navigator.clipboard.writeText(text).then(() => {
+        const original = button.textContent;
+        button.textContent = "Copied!";
+        button.style.backgroundColor = "#00ff7f";
+        button.style.color = "#000";
+        setTimeout(() => {
+          button.textContent = original;
+          button.style.backgroundColor = "transparent";
+          button.style.color = "#00ff7f";
+        }, 1200);
+      });
     }
 
-    navigator.clipboard.writeText(text).then(() => {
-      const originalText = button.textContent;
-      button.textContent = "Copied!";
-      button.style.backgroundColor = "#28a745";
-      button.style.color = "#fff";
-      setTimeout(() => {
-        button.textContent = originalText;
-        button.style.backgroundColor = "transparent";
-        button.style.color = "#28a745";
-      }, 1500);
-    }).catch((err) => {
-      console.error("Copy failed:", err);
-      alert("Failed to copy: " + err.message);
+    // 🟢 Trigger mint automatically on load
+    document.addEventListener("DOMContentLoaded", async () => {
+      const email = "<%= email || '' %>";
+      const walletAddress = "<%= wallet || '' %>";
+
+      if (!email || !walletAddress) {
+        console.error("❌ Missing email or wallet in success page context");
+        return;
+      }
+
+      console.log("🟢 Triggering mint for:", email, walletAddress);
+
+      try {
+        const response = await fetch("/verify-success", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, walletAddress }),
+        });
+
+        const data = await response.json();
+        console.log("✅ Minting response:", data);
+
+        if (data.mint) {
+          document.getElementById("contractAddress").textContent = data.mint;
+        }
+        if (data.tokenAccount) {
+          document.getElementById("tokenId").textContent = data.tokenAccount;
+        }
+        if (data.txSig) {
+          const solscanUrl = `https://solscan.io/tx/${data.txSig}?cluster=testnet`;
+          const txLink = document.getElementById("txLink");
+          const solscanLink = document.getElementById("solscanLink");
+          solscanLink.href = solscanUrl;
+          txLink.style.display = "block";
+        }
+      } catch (err) {
+        console.error("❌ Error triggering mint:", err);
+      }
     });
-  }
-
-  // 🟢 NEW: Trigger minting on page load
-  window.addEventListener("load", async () => {
-    const params = new URLSearchParams(window.location.search);
-    const wallet = params.get("wallet");
-    const email = params.get("email");
-
-    if (!wallet || !email) {
-      console.error("❌ Missing wallet or email in URL");
-      return;
-    }
-
-    console.log("🎓 Triggering StudyPerks token mint for:", email, wallet);
-
-    try {
-      const response = await fetch("/verify-success", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, walletAddress: wallet }),
-      });
-
-      const data = await response.json();
-      console.log("✅ Minting response:", data);
-
-      // Optional: dynamically show the token data on screen
-      if (data.mintAddress) {
-        document.getElementById("contractAddress").textContent = data.mintAddress;
-      }
-      if (data.tokenAccount) {
-        document.getElementById("tokenId").textContent = data.tokenAccount;
-      }
-    } catch (err) {
-      console.error("❌ Error during mint trigger:", err);
-    }
-  });
-</script>
-
-<script>
-  // Automatically call mint route when the success page loads
-  window.addEventListener("load", async () => {
-    const email = "<%= email %>";
-    const walletAddress = "<%= wallet %>";
-
-    console.log("🟢 Triggering Solana mint for:", email, walletAddress);
-
-    try {
-      const response = await fetch("/verify-success", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, walletAddress }),
-      });
-
-      const data = await response.json();
-      console.log("✅ Mint response:", data);
-
-      if (response.ok) {
-        document.getElementById("contractAddress").textContent = data.mintAddress;
-        document.getElementById("tokenId").textContent = data.tokenAccount;
-      } else {
-        alert("Minting failed: " + data.message);
-      }
-    } catch (err) {
-      console.error("❌ Error calling /verify-success:", err);
-    }
-  });
-</script>
-
-
+  </script>
 </body>
 </html>
-

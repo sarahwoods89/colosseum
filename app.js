@@ -11,9 +11,13 @@ const express = require("express");
 const path = require("path");
 const bodyParser = require("body-parser");
 const nodemailer = require("nodemailer");
+const fs = require("fs");
 const anchor = require("@coral-xyz/anchor");
 const { PublicKey, SystemProgram, Keypair } = require("@solana/web3.js");
-const idl = require("./study_perks.json");
+
+// Import mint function + IDL
+const mintStudentToken = require("./routes/mintStudentToken");
+const idl = JSON.parse(fs.readFileSync("./study_perks.json", "utf8"));
 
 // ----------------------------
 // Express app setup
@@ -34,11 +38,7 @@ app.use(bodyParser.json());
 // Routes setup
 // ----------------------------
 const indexRouter = require("./routes/index");
-app.use("/", indexRouter);
-
-// Load mint route (this handles POST /verify-success)
-const mintStudentRouter = require("./routes/mintStudentToken.js");
-app.use("/", mintStudentRouter);
+app.use(indexRouter);
 
 // ----------------------------
 // Step 1: Send Verification Email
@@ -140,11 +140,12 @@ app.get("/confirm-email", async (req, res) => {
     console.log("✅ Email verified for:", email);
     console.log("🎒 Wallet linked:", wallet);
 
-    // Render success page (frontend will trigger mint)
+    // Render success page (frontend will trigger mint automatically)
     res.render("success", {
       message: "Your StudyPerks verification was successful!",
+      email,
       wallet,
-      contractAddress: "",
+      contractAddress: process.env.PROGRAM_ID,
       tokenId: "To be generated via Solana program",
     });
   } catch (err) {
@@ -156,9 +157,40 @@ app.get("/confirm-email", async (req, res) => {
 });
 
 // ----------------------------
+// Step 3: Mint token after verification
+// ----------------------------
+app.post("/verify-success", async (req, res) => {
+  console.log("✅ /verify-success endpoint reached");
+
+  const { email, walletAddress } = req.body;
+  console.log("🎓 Verification confirmed for:", email, walletAddress);
+
+  try {
+    const oneYearLater = Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60;
+    const result = await mintStudentToken(email, walletAddress, oneYearLater);
+
+    console.log("✅ Token minted:", result);
+
+    res.json({
+      message: "✅ Student verified and StudyPerks token minted!",
+      wallet: walletAddress,
+      mint: result.mint,
+      tokenAccount: result.studentTokenAccount,
+      txSig: result.txSig || "",
+    });
+  } catch (err) {
+    console.error("❌ Minting error:", err);
+    res.status(500).json({
+      message: "Minting failed. Please try again.",
+      error: err.message,
+    });
+  }
+});
+
+// ----------------------------
 // Start server
 // ----------------------------
 app.listen(PORT, "0.0.0.0", () => {
   console.log("🟢 Mint route ready and waiting for verification trigger...");
-  console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });
